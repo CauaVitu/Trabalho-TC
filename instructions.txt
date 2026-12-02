@@ -1,0 +1,3 @@
+q0 # R q1
+q1 a b q2
+q2 b R q3

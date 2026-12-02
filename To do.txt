@@ -1,0 +1,4 @@
+To do:
+Criar o objeto da maquina
+Reservar o simbolo # para branco
+Move(Direção)
