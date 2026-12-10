@@ -1,3 +1,5 @@
+#pragma once
+
 #include <fstream>
 #include <cstddef>
 #include <iostream>
@@ -7,8 +9,8 @@
 #include <string>
 #include <vector>
 
-#include "State.cpp"
-#include "utils.cpp"
+#include "State.h"
+#include "utils.h"
 
 class Machine {
     public:

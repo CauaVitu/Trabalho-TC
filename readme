@@ -1,1 +1,10 @@
 O simbolo reservado para o espaço em branco na fita é #
+
+Para compilar e executar com os exemplos:
+
+    make
+    cd exemplos
+    ../turing
+
+O programa lê fita.txt e instructions.txt do diretório atual.
+Use `make clean` na raiz do projeto para remover o executável.

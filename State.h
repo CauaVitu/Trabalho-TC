@@ -1,7 +1,9 @@
+#pragma once
+
 #include <map>
 #include <string>
 
-#include "Comando.cpp"
+#include "Comando.h"
 
 struct State {
     std::string name;
