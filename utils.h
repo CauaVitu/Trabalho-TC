@@ -31,5 +31,5 @@ inline void printTape(const std::vector<std::string>& fita, std::size_t headPosi
         }
         std::cout << fita[i];
     }
-    std::cout << "\n";
+    std::cout << "\n\n";
 }
