@@ -1,3 +1,5 @@
+#pragma once
+
 #include <fstream>
 #include <cstddef>
 #include <iostream>
@@ -7,22 +9,23 @@
 #include <string>
 #include <vector>
 
-#include "State.cpp"
-#include "utils.cpp"
+#include "State.h"
+#include "utils.h"
 
 class Machine {
     public:
-        std::map<std::string, State> states;
+        std::map<std::string, State> states; // Mapa de estados, onde a chave é o nome do estado e o valor é o objeto State correspondente
+        std::string currentState; // Nome do estado atual
         std::set<std::string> alphabet;
-        std::vector<std::string> tape;
-        std::string currentState;
-        std::size_t headPosition = 0;
+        std::vector<std::string> tape; // Garante a propriedade de que a fita é infinita à direita
+        std::size_t headPosition = 0; // Cabeçote
         bool isRunning = false;
 
         Machine(std::fstream& tapeFile, std::fstream& instructionsFile) {
             tape = createTape(tapeFile);
+            // Se a fita estiver vazia, adiciona o símbolo em branco
             if (tape.empty()) {
-                tape.push_back(blankSymbol);
+                tape.push_back(blankSymbol); 
             }
 
             std::string stateName;
@@ -34,15 +37,19 @@ class Machine {
                     throw std::runtime_error("Instrucao incompleta");
                 }
 
+                // Adiciona o estado atual e o próximo estado ao mapa de estados, se ainda não existirem
                 auto result = states.emplace(stateName, State{stateName, {}});
                 states.emplace(nextState, State{nextState, {}});
                 if (currentState.empty()) {
                     currentState = stateName;
                 }
+                // Adiciona os símbolos lidos e escritos ao alfabeto
                 alphabet.insert(readSymbol);
                 if (operation != "R" && operation != "L") {
                     alphabet.insert(operation);
                 }
+                // Oh coisa fea, mas adiciona uma instrução ao mapa de instruções do estado atual.
+                // Chave é o simbolo lido, valor é o comando.
                 result.first->second.commands[readSymbol] = Comando{operation, nextState};
             }
         }
@@ -50,20 +57,24 @@ class Machine {
         void run() {
             isRunning = true;
 
+            // Loop principal da máquina de Turing
             while (isRunning) {
                 auto state = states.find(currentState);
+                // Se o estado atual não existir, a máquina para.
                 if (state == states.end()) {
                     isRunning = false;
                     break;
                 }
-
+                // Lê o símbolo na posição atual do cabeçote
                 const std::string readSymbol = tape[headPosition];
+                // Procura a instrução no estado atual
                 auto command = state->second.commands.find(readSymbol);
+                // Se não achar a maquina para.
                 if (command == state->second.commands.end()) {
                     isRunning = false;
                     break;
                 }
-
+                
                 const Comando instruction = command->second;
                 printStep(
                     "Instrucao: " + currentState + " " + readSymbol + " "
@@ -88,19 +99,22 @@ class Machine {
                 // Atualiza o estado atual para o próximo estado
                 currentState = instruction.nextState;
             }
-            printStep(
-                "Parada: sem instrucao para " + currentState + " " + tape[headPosition],
-                "Fita final:"
-            );
+            printStep();
         }
 
     private:
         const std::string blankSymbol = "#";
 
-        void printStep(const std::string& message, const std::string& tapeLabel = "Fita:") const {
-            std::cout << message << "\n";
+        void printStep(const std::string& message = "") const {
+            if (message.empty()) {
+                std::cout << "Parada: sem instrucao para " << currentState << " "
+                          << tape[headPosition] << "\n";
+            } else {
+                std::cout << message << "\n";
+            }
             std::cout << "Cabecote: " << headPosition << "\n";
-            std::cout << tapeLabel << " ";
+            std::cout << (message.empty() ? "Fita final:" : "Fita:") << " ";
             printTape(tape, headPosition);
+        
         }
 };
